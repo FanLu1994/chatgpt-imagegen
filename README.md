@@ -80,6 +80,9 @@ This drops both the agent instructions (`SKILL.md`) and the CLI itself into your
 
 ### Option B — standalone CLI
 
+<details>
+<summary><strong>macOS / Linux</strong></summary>
+
 ```bash
 git clone https://github.com/leeguooooo/chatgpt-imagegen
 cd chatgpt-imagegen
@@ -92,6 +95,28 @@ Or put it on your `$PATH`:
 ```bash
 sudo install chatgpt-imagegen /usr/local/bin/chatgpt-imagegen
 ```
+
+</details>
+
+<details>
+<summary><strong>Windows</strong></summary>
+
+```powershell
+git clone https://github.com/leeguooooo/chatgpt-imagegen
+cd chatgpt-imagegen
+python chatgpt-imagegen "a tiny pixel-art mushroom"
+```
+
+Optionally, create a wrapper so you can call it without the `python` prefix:
+
+```powershell
+# Save a one-line batch file somewhere on your PATH
+echo @python "%~dp0chatgpt-imagegen" %* > %USERPROFILE%\bin\chatgpt-imagegen.cmd
+```
+
+> **Note:** The script has no `.py` extension. Windows does not honour Unix shebangs, so you must invoke it via `python chatgpt-imagegen` (or use the `.cmd` wrapper above).
+
+</details>
 
 That's the entire setup. No `pip install`, no virtualenv, no daemon.
 
@@ -212,6 +237,14 @@ Real output of the exact example commands above — every image in this README i
 
 <img src="./docs/example-doodle.png" width="420" alt="example output"><br>
 <sub>It can also do this — asked to draw its own two-backend architecture as a deliberately awful, mouse-drawn MS-Paint doodle.</sub>
+
+## Platform support
+
+| Platform | Status | Notes |
+| --- | --- | --- |
+| **macOS** | ✅ fully supported | `sips` used for reference image downsizing; `web` backend + Chrome native. |
+| **Linux** | ✅ fully supported | Reference downsizing skipped gracefully (no `sips`); everything else works. |
+| **Windows** | ✅ supported (v0.12.0+) | Invoke via `python chatgpt-imagegen` (no shebang). Concurrency locking uses `msvcrt`. Chrome and Edge profiles auto-detected. |
 
 ## What works / what doesn't
 

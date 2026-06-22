@@ -78,6 +78,9 @@ npx skills add leeguooooo/chatgpt-imagegen -g
 
 ### 方式 B —— 独立 CLI
 
+<details>
+<summary><strong>macOS / Linux</strong></summary>
+
 ```bash
 git clone https://github.com/leeguooooo/chatgpt-imagegen
 cd chatgpt-imagegen
@@ -90,6 +93,28 @@ chmod +x chatgpt-imagegen
 ```bash
 sudo install chatgpt-imagegen /usr/local/bin/chatgpt-imagegen
 ```
+
+</details>
+
+<details>
+<summary><strong>Windows</strong></summary>
+
+```powershell
+git clone https://github.com/leeguooooo/chatgpt-imagegen
+cd chatgpt-imagegen
+python chatgpt-imagegen "a tiny pixel-art mushroom"
+```
+
+可选：创建一个 wrapper 脚本，省掉每次手打 `python` 前缀：
+
+```powershell
+# 在 PATH 目录下放一个一行的 batch 文件
+echo @python "%~dp0chatgpt-imagegen" %* > %USERPROFILE%\bin\chatgpt-imagegen.cmd
+```
+
+> **注意：** 脚本没有 `.py` 扩展名。Windows 不识别 Unix shebang，所以必须用 `python chatgpt-imagegen` 调用（或用上面的 `.cmd` wrapper）。
+
+</details>
 
 整个安装就这些。不用 `pip install`,不用虚拟环境,不用守护进程。
 
@@ -177,6 +202,14 @@ chatgpt-imagegen "a photorealistic forest" --no-style
 ```
 
 每次出图的解析顺序:`--no-style` 最优先,其次 `--style NAME`,再次 active 默认,都没有就不套风格。片段只影响发给模型的文字 —— 输出文件名和进度日志里显示的 prompt 仍是你的原始 prompt。
+
+## 平台支持
+
+| 平台 | 状态 | 说明 |
+| --- | --- | --- |
+| **macOS** | ✅ 完全支持 | `sips` 用于参考图缩放；`web` 后端 + Chrome 原生。 |
+| **Linux** | ✅ 完全支持 | 参考图缩放优雅跳过（无 `sips`）；其余全部正常。 |
+| **Windows** | ✅ 支持（v0.12.0+） | 用 `python chatgpt-imagegen` 调用（无 shebang）。并发锁用 `msvcrt`。自动检测 Chrome 和 Edge 的 profile 路径。 |
 
 ## 能做什么 / 不能做什么
 
