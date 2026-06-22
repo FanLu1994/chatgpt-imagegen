@@ -1,8 +1,10 @@
 # chatgpt-imagegen
 
-[![CI](https://github.com/leeguooooo/chatgpt-imagegen/actions/workflows/ci.yml/badge.svg)](https://github.com/leeguooooo/chatgpt-imagegen/actions/workflows/ci.yml)
+[![CI](https://github.com/FanLu1994/chatgpt-imagegen/actions/workflows/ci.yml/badge.svg)](https://github.com/FanLu1994/chatgpt-imagegen/actions/workflows/ci.yml)
 
 [English](./README.md) | **中文**
+
+> **Fork 说明：** 本仓库 fork 自 [leeguooooo/chatgpt-imagegen](https://github.com/leeguooooo/chatgpt-imagegen)，新增了 **Windows 兼容性修复**。原始项目的所有功劳归上游作者。如需原版请前往[上游仓库](https://github.com/leeguooooo/chatgpt-imagegen)。
 
 **用你的 ChatGPT 订阅生成图片 —— 不需要 `OPENAI_API_KEY`。**
 
@@ -71,7 +73,7 @@ chrome-use extension install
 经 [skills.sh](https://www.skills.sh) 安装 —— 支持 Claude Code、Codex Agent、Cursor、OpenClaw 等:
 
 ```bash
-npx skills add leeguooooo/chatgpt-imagegen -g
+npx skills add FanLu1994/chatgpt-imagegen -g
 ```
 
 这会把 agent 说明(`SKILL.md`)和 CLI 本体一起放进你 agent 的 skill 目录。然后对任意兼容的 agent 说:*"画一张 xxx"* / *"generate a hero banner for the README"*。
@@ -82,7 +84,7 @@ npx skills add leeguooooo/chatgpt-imagegen -g
 <summary><strong>macOS / Linux</strong></summary>
 
 ```bash
-git clone https://github.com/leeguooooo/chatgpt-imagegen
+git clone https://github.com/FanLu1994/chatgpt-imagegen
 cd chatgpt-imagegen
 chmod +x chatgpt-imagegen
 ./chatgpt-imagegen "a tiny pixel-art mushroom"
@@ -100,7 +102,7 @@ sudo install chatgpt-imagegen /usr/local/bin/chatgpt-imagegen
 <summary><strong>Windows</strong></summary>
 
 ```powershell
-git clone https://github.com/leeguooooo/chatgpt-imagegen
+git clone https://github.com/FanLu1994/chatgpt-imagegen
 cd chatgpt-imagegen
 python chatgpt-imagegen "a tiny pixel-art mushroom"
 ```

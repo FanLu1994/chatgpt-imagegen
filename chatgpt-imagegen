@@ -29,7 +29,8 @@ Setup (one-time):
                    in to chatgpt.com in that browser.
     codex backend: `npm i -g @openai/codex` and run `codex login`.
 
-Project: https://github.com/leeguooooo/chatgpt-imagegen
+Project: https://github.com/FanLu1994/chatgpt-imagegen
+Upstream: https://github.com/leeguooooo/chatgpt-imagegen
 """
 from __future__ import annotations
 

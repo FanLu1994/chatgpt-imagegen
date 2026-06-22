@@ -1,8 +1,10 @@
 # chatgpt-imagegen
 
-[![CI](https://github.com/leeguooooo/chatgpt-imagegen/actions/workflows/ci.yml/badge.svg)](https://github.com/leeguooooo/chatgpt-imagegen/actions/workflows/ci.yml)
+[![CI](https://github.com/FanLu1994/chatgpt-imagegen/actions/workflows/ci.yml/badge.svg)](https://github.com/FanLu1994/chatgpt-imagegen/actions/workflows/ci.yml)
 
 **English** | [中文](./README.zh-CN.md)
+
+> **Fork notice:** This is a fork of [leeguooooo/chatgpt-imagegen](https://github.com/leeguooooo/chatgpt-imagegen) with **Windows compatibility fixes**. All credit for the original project goes to the upstream author. See the [upstream repo](https://github.com/leeguooooo/chatgpt-imagegen) for the canonical version.
 
 **Generate images using your ChatGPT subscription — no `OPENAI_API_KEY` needed.**
 
@@ -73,7 +75,7 @@ Extension: [Chrome Web Store](https://chromewebstore.google.com/detail/agent-bro
 Install via [skills.sh](https://www.skills.sh) — works with Claude Code, Codex Agent, Cursor, OpenClaw, etc.:
 
 ```bash
-npx skills add leeguooooo/chatgpt-imagegen -g
+npx skills add FanLu1994/chatgpt-imagegen -g
 ```
 
 This drops both the agent instructions (`SKILL.md`) and the CLI itself into your agent's skill directory. Just ask any compatible agent: *"画一张 xxx"* / *"generate a hero banner for the README"*.
@@ -84,7 +86,7 @@ This drops both the agent instructions (`SKILL.md`) and the CLI itself into your
 <summary><strong>macOS / Linux</strong></summary>
 
 ```bash
-git clone https://github.com/leeguooooo/chatgpt-imagegen
+git clone https://github.com/FanLu1994/chatgpt-imagegen
 cd chatgpt-imagegen
 chmod +x chatgpt-imagegen
 ./chatgpt-imagegen "a tiny pixel-art mushroom"
@@ -102,7 +104,7 @@ sudo install chatgpt-imagegen /usr/local/bin/chatgpt-imagegen
 <summary><strong>Windows</strong></summary>
 
 ```powershell
-git clone https://github.com/leeguooooo/chatgpt-imagegen
+git clone https://github.com/FanLu1994/chatgpt-imagegen
 cd chatgpt-imagegen
 python chatgpt-imagegen "a tiny pixel-art mushroom"
 ```
