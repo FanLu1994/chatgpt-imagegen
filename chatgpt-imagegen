@@ -35,9 +35,9 @@ from __future__ import annotations
 
 import argparse
 import base64
-import fcntl
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -77,7 +77,20 @@ DEFAULT_TOTAL_TIMEOUT = 300  # large images occasionally take 2-3 minutes
 OAUTH_TOKEN_URL = "https://auth.openai.com/oauth/token"
 OAUTH_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"  # Codex CLI's published client id
 FALLBACK_VERSION = "0.130.0"
-FALLBACK_UA = f"codex_cli_rs/{FALLBACK_VERSION} (Mac OS 26.0.1; arm64) chatgpt-imagegen"
+
+
+def _platform_tag() -> str:
+    s = platform.system()
+    m = platform.machine() or "unknown"
+    if s == "Darwin":
+        v = platform.mac_ver()[0] or "unknown"
+        return f"Mac OS {v}; {m}"
+    if s == "Windows":
+        return f"Windows {platform.version()}; {m}"
+    return f"Linux; {m}"
+
+
+FALLBACK_UA = f"codex_cli_rs/{FALLBACK_VERSION} ({_platform_tag()}) chatgpt-imagegen"
 AUTH_PATH = Path.home() / ".codex" / "auth.json"
 VERSION_PATH = Path.home() / ".codex" / "version.json"
 
@@ -249,7 +262,8 @@ def _persist_refreshed_auth(original: JsonDict, refreshed: JsonDict) -> None:
     fd, tmp_path = tempfile.mkstemp(prefix=".auth.", suffix=".tmp", dir=str(AUTH_PATH.parent))
     tmp_file = Path(tmp_path)
     try:
-        os.fchmod(fd, 0o600)
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
         with os.fdopen(fd, "wb") as fh:
             fh.write(serialized)
             fh.flush()
@@ -316,7 +330,7 @@ def _build_headers(token: str, account_id: str | None, version: str) -> dict[str
         "version": version,
         "session_id": sid,
         "x-client-request-id": sid,
-        "User-Agent": f"codex_cli_rs/{version} (Mac OS 26.0.1; arm64) chatgpt-imagegen",
+        "User-Agent": f"codex_cli_rs/{version} ({_platform_tag()}) chatgpt-imagegen",
         "originator": "codex_cli_rs",
     }
     if account_id:
@@ -783,11 +797,17 @@ def _codex_token_present() -> bool:
 
 def _chrome_user_data_dirs() -> list[Path]:
     home = Path.home()
-    return [
+    dirs = [
         home / "Library" / "Application Support" / "Google" / "Chrome",  # macOS
         home / ".config" / "google-chrome",                              # Linux
         home / ".config" / "chromium",
     ]
+    if sys.platform == "win32":
+        local = os.environ.get("LOCALAPPDATA", "")
+        if local:
+            dirs.append(Path(local) / "Google" / "Chrome" / "User Data")
+            dirs.append(Path(local) / "Microsoft" / "Edge" / "User Data")
+    return dirs
 
 
 def _detect_logged_in_profiles() -> list[str]:
@@ -1237,15 +1257,49 @@ WEB_CONCURRENCY_DEFAULT = 1
 CODEX_CONCURRENCY_DEFAULT = 4
 
 
+def _try_lock_nb(f: Any) -> bool:
+    """Try a non-blocking exclusive lock on *f*. Return True on success."""
+    if os.name == "nt":
+        import msvcrt
+        try:
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            return True
+        except OSError:
+            return False
+    else:
+        import fcntl
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except OSError:
+            return False
+
+
+def _unlock(f: Any) -> None:
+    if os.name == "nt":
+        import msvcrt
+        try:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError:
+            pass
+    else:
+        import fcntl
+        try:
+            fcntl.flock(f, fcntl.LOCK_UN)
+        except OSError:
+            pass
+
+
 @contextmanager
 def _concurrency_slot(kind: str, limit: int, progress: bool, start: float) -> "Iterator[None]":
     """Cross-process counting semaphore: at most ``limit`` concurrent runs.
 
-    Implemented as ``limit`` flock slot files in the temp dir — a run holds
+    Implemented as ``limit`` lock-slot files in the temp dir — a run holds
     exactly one slot for its whole generation. Excess runs queue (0.5s poll)
     instead of failing or corrupting each other (issue #7: parallel web runs
     cross-contaminated images; the page surface also rate-limits hard). The
-    kernel releases a slot when its holder dies, so a crash can't wedge the
+    OS releases a slot when its holder dies, so a crash can't wedge the
     queue. ``limit <= 0`` disables the gate entirely.
     """
     if limit <= 0:
@@ -1258,11 +1312,10 @@ def _concurrency_slot(kind: str, limit: int, progress: bool, start: float) -> "I
         while slot is None:
             for i in range(limit):
                 f = open(os.path.join(base, f"chatgpt-imagegen-{kind}-{i}.lock"), "w")
-                try:
-                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if _try_lock_nb(f):
                     slot = f
                     break
-                except OSError:
+                else:
                     f.close()
             else:
                 if progress and not announced:
@@ -1277,10 +1330,7 @@ def _concurrency_slot(kind: str, limit: int, progress: bool, start: float) -> "I
         yield
     finally:
         if slot is not None:
-            try:
-                fcntl.flock(slot, fcntl.LOCK_UN)
-            except OSError:
-                pass
+            _unlock(slot)
             slot.close()
 
 

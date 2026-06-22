@@ -77,10 +77,14 @@ That writes `~/.codex/auth.json`, which the codex backend reads. No `OPENAI_API_
 ## How to invoke
 
 ```bash
+# macOS / Linux
 "<skill-dir>/chatgpt-imagegen" "<prompt>" [options]
+
+# Windows
+python "<skill-dir>/chatgpt-imagegen" "<prompt>" [options]
 ```
 
-When this skill is installed via `npx skills add leeguooooo/chatgpt-imagegen -g`, the bundled `chatgpt-imagegen` script sits next to this `SKILL.md`. Call it by its absolute path — that is the most reliable way and never depends on `$PATH`. If your agent harness exposes a variable that points to the skill's install directory, use it; otherwise expand the path you read this file from.
+When this skill is installed via `npx skills add leeguooooo/chatgpt-imagegen -g`, the bundled `chatgpt-imagegen` script sits next to this `SKILL.md`. Call it by its absolute path — that is the most reliable way and never depends on `$PATH`. On Windows, prefix with `python` since the script has no `.py` extension and Windows does not honour shebangs. If your agent harness exposes a variable that points to the skill's install directory, use it; otherwise expand the path you read this file from.
 
 If the user has separately put `chatgpt-imagegen` on `$PATH` (Option B in the README), you can also just run `chatgpt-imagegen "<prompt>"` directly.
 
